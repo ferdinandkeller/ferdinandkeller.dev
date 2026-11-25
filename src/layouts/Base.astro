@@ -1,0 +1,97 @@
+---
+import { Font, getImage } from "astro:assets"
+import Header from "../components/Header.astro"
+import Footer from "../components/Footer.astro"
+import { site } from "../site"
+import portrait from "../assets/portrait/og.jpg"
+import "../styles/global.css"
+
+interface Props {
+  title?: string
+  description?: string
+  image?: ImageMetadata
+  imageAlt?: string
+  type?: "website" | "article"
+  publishedTime?: Date
+  /** nav floats over a full-bleed `hero` slot */
+  overlayHeader?: boolean
+}
+
+const {
+  title,
+  description = site.description,
+  image = portrait,
+  imageAlt = "Portrait of Ferdinand Keller",
+  type = "website",
+  publishedTime,
+  overlayHeader = false
+} = Astro.props
+
+const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`
+const canonical = new URL(Astro.url.pathname, Astro.site)
+const og = await getImage({
+  src: image,
+  width: 1200,
+  height: 630,
+  fit: "cover",
+  format: "jpg",
+  quality: 82
+})
+const ogUrl = new URL(og.src, Astro.site)
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} — writing`} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#f2f0ea" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0c" media="(prefers-color-scheme: dark)" />
+    <meta name="author" content={site.name} />
+    <!-- the site has its own dark mode: ask Dark Reader not to re-colour it -->
+    <meta name="darkreader-lock" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.domain} />
+    <meta property="og:title" content={title ?? site.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <Font cssVariable="--font-geist-mono" preload />
+    <Font cssVariable="--font-geist" />
+
+    <script is:inline>
+      // apply the saved theme before first paint (no flash)
+      try {
+        const theme = localStorage.getItem("theme")
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme
+      } catch {}
+      document.documentElement.classList.add("js")
+    </script>
+  </head>
+  <body class="flex min-h-svh flex-col">
+    <a
+      href="#main"
+      class="bg-fg text-bg sr-only z-50 px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >skip to content</a
+    >
+    <Header overlay={overlayHeader} />
+    <slot name="hero" />
+    <main id="main" class="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 lg:px-10">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

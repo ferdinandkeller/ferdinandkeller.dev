@@ -128,3 +128,20 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Astro
+.astro/
+dist/
+
+# Vercel
+.vercel
+
+# macOS
+.DS_Store
+
+# raw photos (contain EXIF/GPS) — only the processed copies in src/assets/portrait are committed
+/IMG_*.jpeg
+/IMG_*.jpg
+/IMG_*.heic
+# header source picture (processed copies live in src/assets/portrait)
+/photo.jpg

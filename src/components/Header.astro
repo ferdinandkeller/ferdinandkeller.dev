@@ -1,0 +1,65 @@
+---
+import { site } from "../site"
+
+interface Props {
+  /** float over a full-bleed hero instead of taking space */
+  overlay?: boolean
+}
+const { overlay = false } = Astro.props
+const path = Astro.url.pathname
+const nav = [
+  { label: "writing", href: "/blog", active: path.startsWith("/blog") },
+  { label: "projects", href: "/#projects", active: false }
+]
+---
+
+<header
+  class:list={[
+    "mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-5 text-sm sm:px-6 lg:px-10",
+    overlay && "absolute inset-x-0 top-0 z-20"
+  ]}
+>
+  <a href="/" class="group flex items-center gap-2 lowercase" aria-label="home">
+    <span class="bg-accent inline-block size-2.5 transition-transform group-hover:rotate-45" aria-hidden="true"></span>
+    <span class="group-hover:text-accent transition-colors">{site.domain}</span>
+  </a>
+  <nav class="flex items-center gap-4 sm:gap-6" aria-label="main">
+    {
+      nav.map((item) => (
+        <a
+          href={item.href}
+          class:list={["hover:text-accent transition-colors", item.active ? "text-fg" : "text-muted"]}
+          aria-current={item.active ? "page" : undefined}
+        >
+          {item.label}
+        </a>
+      ))
+    }
+    <button
+      type="button"
+      id="theme-toggle"
+      class="text-muted hover:text-accent -m-2 p-2 transition-colors"
+      aria-label="toggle dark mode"
+      title="toggle dark mode"
+    >
+      <svg viewBox="0 0 16 16" class="size-4" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+        <path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"></path>
+      </svg>
+    </button>
+  </nav>
+</header>
+
+<script>
+  const button = document.getElementById("theme-toggle")
+  button?.addEventListener("click", () => {
+    const root = document.documentElement
+    const current =
+      root.dataset.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+    const next = current === "dark" ? "light" : "dark"
+    root.dataset.theme = next
+    try {
+      localStorage.setItem("theme", next)
+    } catch {}
+  })
+</script>
