@@ -21,10 +21,10 @@ const projects = await Promise.all(
     <DitherHero class="absolute inset-0 -z-10" />
     <div class="mx-auto w-full max-w-6xl px-4 pb-10 sm:px-6 lg:px-10 lg:pb-16">
       <h1
-        class="name flex flex-col items-start gap-[0.07em] text-[clamp(3.25rem,10vw,7.75rem)] font-semibold tracking-[-0.065em] lowercase"
+        class="name flex flex-col items-start text-[clamp(3.25rem,10vw,7.75rem)] font-semibold tracking-[-0.065em] lowercase"
       >
-        <span class="bar">ferdinand</span>{" "}
-        <span class="bar">keller<span class="dot">.</span></span>
+        <span class="bar first">ferdinan<span class="tail">d</span></span>{" "}
+        <span class="bar second">keller<span class="dot tail">.</span></span>
       </h1>
       <div class="mt-5 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <div class="flex flex-col items-start gap-1">
@@ -109,19 +109,57 @@ const projects = await Promise.all(
     }
   }
 
-  /* the name sits on solid accent bars, like labels stuck on a photocopy */
+  /*
+   * The name sits on solid accent bars, like labels stuck on a photocopy.
+   *
+   * Optical padding: the orange is the same thickness (--m) on every edge,
+   * measured from the INK of the letters rather than their boxes. Monospace
+   * glyphs sit in fixed-width boxes with empty space around the shape (the "."
+   * box is mostly empty), so plain padding looks uneven. Offsets below are
+   * Geist Mono 600, in em (measured with canvas measureText):
+   *   ink inset from the glyph box   f 0.066 left · d 0.074 right
+   *                                  k 0.070 left · . 0.227 right
+   *   line-height 0.8 → baseline 0.755 below the line top (ascent 1.005,
+   *   descent 0.295); highest ink ("i" dot) 0.038 below the line top,
+   *   lowest ink (round overshoot) 0.033 above the line bottom.
+   * The last glyph of each line gets no letter-spacing (.tail), because
+   * browsers disagree on trailing spacing.
+   */
+  .name {
+    --m: 0.2em;
+  }
   .name .bar {
     background: var(--accent);
     color: var(--bg);
-    /* the font's own height: the bar and the selection highlight are the same box */
-    line-height: normal;
-    padding: 0 0.16em 0 0.1em;
+    line-height: 0.8;
+    /* the selection highlight is taller than the bar (it uses the font's full
+       height); clipping keeps it inside its own bar, off the other line */
+    overflow: hidden;
+  }
+  .name .tail {
+    letter-spacing: 0;
+  }
+  .name .first {
+    padding: calc(var(--m) - 0.038em) calc(var(--m) - 0.074em) calc(var(--m) - 0.033em)
+      calc(var(--m) - 0.066em);
+  }
+  /* The gap between the lines is --m too: "ferdinand" keeps a full --m below
+     it (that edge is exposed where it sticks out past "keller."), so this bar
+     slides up over that margin (orange on orange, invisible) until its ink
+     starts exactly at the first bar's bottom edge. */
+  .name .second {
+    padding: 0.1em 0 calc(var(--m) - 0.033em) calc(var(--m) - 0.07em);
+    margin-top: calc(-0.1em - 0.045em);
+  }
+  /* the "." box has more empty space on its right (0.227em) than --m:
+     pull the edge in with a negative margin instead of padding */
+  .name .second .tail {
+    margin-right: calc(var(--m) - 0.227em);
   }
   .name .dot {
     color: var(--fg);
   }
-  /* each line is its own block, so selecting one never paints over the other;
-     invert instead of the usual accent so the selection stays visible on the bar */
+  /* invert instead of the usual accent, so the selection stays visible on the bar */
   .name ::selection {
     background: var(--fg);
     color: var(--bg);
