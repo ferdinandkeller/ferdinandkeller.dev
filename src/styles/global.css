@@ -1,0 +1,177 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/*
+ * Two-colour "ink on paper" palette. Tokens are plain hex on purpose: the
+ * dither shader reads --bg / --fg / --accent straight from CSS.
+ */
+:root {
+  color-scheme: light;
+  --bg: #f2f0ea;
+  --fg: #141413;
+  --muted: #6d6b65;
+  --line: #d9d6cd;
+  --accent: #e2470e;
+  --code-bg: #e9e6de;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0d0d0c;
+    --fg: #e9e5db;
+    --muted: #8d8a82;
+    --line: #26251f;
+    --accent: #ff6a2b;
+    --code-bg: #171715;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d0d0c;
+  --fg: #e9e5db;
+  --muted: #8d8a82;
+  --line: #26251f;
+  --accent: #ff6a2b;
+  --code-bg: #171715;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-code: var(--code-bg);
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg text-fg font-mono antialiased;
+    font-feature-settings: "ss01", "zero";
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/* subtle underline that lights up on hover, used for inline links */
+@utility link {
+  text-decoration-line: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition:
+    text-decoration-color 150ms,
+    color 150ms;
+  &:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+}
+
+@layer components {
+  /* long-form articles */
+  .article {
+    @apply prose max-w-none font-sans text-[17px] leading-[1.75];
+    --tw-prose-body: var(--fg);
+    --tw-prose-headings: var(--fg);
+    --tw-prose-lead: var(--muted);
+    --tw-prose-links: var(--fg);
+    --tw-prose-bold: var(--fg);
+    --tw-prose-counters: var(--muted);
+    --tw-prose-bullets: var(--muted);
+    --tw-prose-hr: var(--line);
+    --tw-prose-quotes: var(--fg);
+    --tw-prose-quote-borders: var(--accent);
+    --tw-prose-captions: var(--muted);
+    --tw-prose-code: var(--fg);
+    --tw-prose-pre-code: var(--fg);
+    --tw-prose-pre-bg: var(--code-bg);
+    --tw-prose-th-borders: var(--line);
+    --tw-prose-td-borders: var(--line);
+  }
+  .article :where(h2, h3, h4) {
+    @apply font-mono font-semibold tracking-tight;
+    scroll-margin-top: 2rem;
+  }
+  .article :where(h2) {
+    @apply mt-14 text-xl;
+  }
+  .article :where(h2)::before {
+    content: "## ";
+    color: var(--accent);
+  }
+  .article :where(h3) {
+    @apply mt-10 text-base;
+  }
+  .article :where(h3)::before {
+    content: "### ";
+    color: var(--muted);
+  }
+  .article :where(a) {
+    @apply link font-normal;
+  }
+  .article :where(:not(pre) > code) {
+    @apply bg-code rounded px-1.5 py-0.5 font-mono text-[0.85em] font-normal;
+  }
+  .article :where(:not(pre) > code)::before,
+  .article :where(:not(pre) > code)::after {
+    content: none;
+  }
+  .article :where(pre) {
+    @apply border-line rounded-none border font-mono text-[13px] leading-relaxed;
+  }
+  .article :where(blockquote) {
+    @apply font-normal not-italic;
+  }
+  .article .embed {
+    @apply border-line aspect-video w-full border;
+  }
+  .article .embed iframe {
+    @apply h-full w-full;
+  }
+}
+
+/* Shiki dual themes: light by default, dark tokens when the dark palette is active */
+.astro-code {
+  background-color: var(--code-bg) !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .astro-code,
+  :root:not([data-theme="light"]) .astro-code span {
+    color: var(--shiki-dark) !important;
+    font-style: var(--shiki-dark-font-style) !important;
+    font-weight: var(--shiki-dark-font-weight) !important;
+  }
+}
+:root[data-theme="dark"] .astro-code,
+:root[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,50 @@
+# Projects shown on the home page, sorted by `order`.
+# `stat` fetches a live number at build time (falls back to nothing if the API is down).
+
+- id: roman-numerals
+  name: roman-numerals
+  description: Convert numbers to roman numerals and back, in Rust.
+  url: https://crates.io/crates/roman-numerals
+  language: rust
+  tags: [crate]
+  stat: { kind: crate, crate: roman-numerals }
+  order: 1
+
+- id: html-to-pdf-action
+  name: html-to-pdf-action
+  description: A GitHub Action that turns an HTML page into a clean PDF.
+  url: https://github.com/ferdinandkeller/html-to-pdf-action
+  language: javascript
+  tags: [github-action]
+  stat: { kind: github, repo: ferdinandkeller/html-to-pdf-action }
+  order: 2
+
+- id: minecraft-mods
+  name: minecraft mods
+  description: "Small Fabric mods: Hotbar Totems, Fix Jungle Saplings, Ultra Hardcore Gamemode and friends."
+  url: https://modrinth.com/user/ferdinandkeller
+  language: java
+  tags: [modrinth]
+  stat: { kind: modrinth, user: ferdinandkeller }
+  order: 3
+
+- id: mini-git
+  name: mini-git
+  description: A minimal git-like version control system written in Rust.
+  url: https://github.com/ferdinandkeller/mini-git
+  language: rust
+  order: 4
+
+- id: dev-environment
+  name: dev-environment
+  description: My tailor-made development environment.
+  url: https://github.com/ferdinandkeller/dev-environment
+  language: lua
+  order: 5
+
+- id: collatz-sequence
+  name: collatz_sequence
+  description: An algorithm to compute Collatz sequences.
+  url: https://github.com/ferdinandkeller/collatz_sequence
+  language: rust
+  order: 6

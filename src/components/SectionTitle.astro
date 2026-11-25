@@ -1,0 +1,24 @@
+---
+interface Props {
+  index: string
+  title: string
+  id?: string
+  more?: { label: string; href: string }
+}
+const { index, title, id, more } = Astro.props
+---
+
+<div class="mb-6 flex items-center gap-4 text-sm" id={id}>
+  <h2 class="flex items-baseline gap-3 font-semibold">
+    <span class="text-accent text-xs tabular-nums">{index}</span>
+    <span>{title}</span>
+  </h2>
+  <span class="bg-line h-px flex-1" aria-hidden="true"></span>
+  {
+    more && (
+      <a href={more.href} class="text-muted hover:text-accent text-xs transition-colors">
+        {more.label}
+      </a>
+    )
+  }
+</div>

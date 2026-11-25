@@ -1,0 +1,96 @@
+---
+// Full-bleed, animated, Bayer-dithered photo, used as the background of the
+// home header. Fills its positioned parent.
+//
+// Debug switches: `?dither=webgl` forces the WebGL2 fallback, `?dither=off`
+// skips the effect (static photo), handy to compare performance.
+import { getImage } from "astro:assets"
+import photo from "../assets/portrait/photo.jpg"
+import meta from "../assets/portrait/meta.json"
+
+interface Props {
+  class?: string
+}
+
+// the dither samples ~1 texel per 2 CSS px; the photo is a wide panorama, so size it by height.
+// The same file doubles as the static fallback, so nothing extra is downloaded.
+const texture = await getImage({ src: photo, height: 800, format: "webp", quality: 72 })
+const config = JSON.stringify({ aspect: meta.aspect, focus: meta.focus })
+const position = `${(meta.focus.x * 100).toFixed(1)}% ${(meta.focus.y * 100).toFixed(1)}%`
+---
+
+<div
+  class:list={["dither-hero overflow-hidden", Astro.props.class]}
+  style={`--focus: ${position}`}
+  aria-hidden="true"
+>
+  <!-- one pixel per dot, sized by the script and scaled up with crisp edges -->
+  <canvas class="absolute top-0 left-0" data-photo={texture.src} data-config={config}></canvas>
+  <noscript><img class="fallback" src={texture.src} alt="" /></noscript>
+</div>
+
+<style>
+  canvas {
+    opacity: 0;
+    transition: opacity 400ms ease-out;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+  }
+  .dither-hero[data-ready] canvas {
+    opacity: 1;
+  }
+  /* static photo, only when there's no JS or no GPU (inserted by the script) */
+  .dither-hero :global(.fallback) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus);
+    opacity: 0.55;
+    mask-image: linear-gradient(to bottom, black 55%, transparent);
+  }
+</style>
+
+<script>
+  import { mountDither } from "../lib/dither/renderer"
+
+  for (const root of document.querySelectorAll<HTMLElement>(".dither-hero")) {
+    const canvas = root.querySelector("canvas")
+    const { photo, config } = canvas?.dataset ?? {}
+    if (!canvas || !photo || !config) continue
+
+    const showFallback = () => {
+      const img = document.createElement("img")
+      img.className = "fallback"
+      img.alt = ""
+      img.src = photo
+      root.append(img)
+    }
+
+    const mode = new URLSearchParams(location.search).get("dither")
+    if (mode === "off") {
+      showFallback()
+      continue
+    }
+
+    const { aspect, focus } = JSON.parse(config)
+    mountDither(canvas, {
+      photo,
+      aspect,
+      focus,
+      prefer: mode === "webgl" || mode === "webgpu" ? mode : undefined,
+      onReady: (kind) => {
+        root.dataset.renderer = kind
+        root.setAttribute("data-ready", "")
+      }
+    })
+      .then((cleanup) => {
+        if (!cleanup) showFallback()
+      })
+      .catch((error) => {
+        console.error("dithered header failed, showing the photo instead", error)
+        showFallback()
+      })
+  }
+</script>

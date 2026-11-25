@@ -1,0 +1,138 @@
+---
+import { getCollection } from "astro:content"
+import Base from "../layouts/Base.astro"
+import DitherHero from "../components/DitherHero.astro"
+import PostList from "../components/PostList.astro"
+import SectionTitle from "../components/SectionTitle.astro"
+import { getPosts } from "../lib/posts"
+import { fetchStat } from "../lib/stats"
+import { site } from "../site"
+
+const posts = await getPosts()
+const projects = await Promise.all(
+  (await getCollection("projects"))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(async (p) => ({ ...p.data, statLabel: await fetchStat(p.data.stat) }))
+)
+---
+
+<Base overlayHeader>
+  <section slot="hero" class="hero relative isolate flex flex-col justify-end overflow-hidden">
+    <DitherHero class="absolute inset-0 -z-10" />
+    <div class="mx-auto w-full max-w-6xl px-4 pb-10 sm:px-6 lg:px-10 lg:pb-16">
+      <h1
+        class="name flex flex-col items-start gap-[0.07em] text-[clamp(3.25rem,10vw,7.75rem)] font-semibold tracking-[-0.065em] lowercase"
+      >
+        <span class="bar">ferdinand</span>{" "}
+        <span class="bar">keller<span class="dot">.</span></span>
+      </h1>
+      <div class="mt-5 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+        <div class="flex flex-col items-start gap-1">
+          <p class="label text-base sm:text-lg">
+            {site.role} <span class="text-muted">@</span>
+            <a class="link" href={site.company.url}>{site.company.name}</a>
+          </p>
+          <p class="label text-muted text-sm">{site.location}</p>
+        </div>
+        <p class="label text-muted hidden text-xs sm:block">fig. 1 — ordered dither, 8×8 bayer</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="about grid gap-10 pt-12 pb-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-20 lg:pt-16 lg:pb-28">
+    <div class="max-w-[52ch] space-y-4 font-sans text-[17px] leading-relaxed">
+      {site.bio.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+    <div class="flex flex-col gap-6 lg:pt-1">
+      <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        {
+          site.links.map((link) => (
+            <li>
+              <a href={link.href} class="group hover:text-accent inline-flex items-baseline gap-1.5 transition-colors">
+                <span class="text-muted group-hover:text-accent">›</span>
+                {link.label}
+                <span class="text-muted text-xs transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="text-sm">
+        <span class="text-muted">say hi →</span>
+        <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="pb-20">
+    <SectionTitle index="01" title="writing" more={{ label: "all posts →", href: "/blog" }} />
+    <PostList posts={posts.slice(0, 5)} />
+  </section>
+
+  <section>
+    <SectionTitle
+      index="02"
+      title="projects"
+      id="projects"
+      more={{ label: "more on github →", href: "https://github.com/ferdinandkeller?tab=repositories" }}
+    />
+    <ul class="border-line grid border-t sm:grid-cols-2">
+      {
+        projects.map((project) => (
+          <li class="border-line border-b sm:odd:border-r">
+            <a href={project.url} class="group flex h-full flex-col gap-2 py-5 sm:px-5 sm:group-odd:pl-0">
+              <span class="flex items-baseline justify-between gap-4">
+                <span class="group-hover:text-accent font-semibold transition-colors">
+                  {project.name} <span class="text-muted text-xs font-normal">↗</span>
+                </span>
+                <span class="text-muted text-xs">{project.language}</span>
+              </span>
+              <span class="text-muted font-sans text-[15px] leading-relaxed">{project.description}</span>
+              {project.statLabel && <span class="text-accent mt-auto pt-1 text-xs tabular-nums">{project.statLabel}</span>}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    height: 100svh;
+    min-height: 600px;
+    max-height: 1100px;
+  }
+  @media (min-width: 1024px) {
+    .hero {
+      min-height: 640px;
+    }
+  }
+
+  /* the name sits on solid accent bars, like labels stuck on a photocopy */
+  .name .bar {
+    background: var(--accent);
+    color: var(--bg);
+    /* the font's own height: the bar and the selection highlight are the same box */
+    line-height: normal;
+    padding: 0 0.16em 0 0.1em;
+  }
+  .name .dot {
+    color: var(--fg);
+  }
+  /* each line is its own block, so selecting one never paints over the other;
+     invert instead of the usual accent so the selection stays visible on the bar */
+  .name ::selection {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  /* small text: page-coloured boxes cut out of the dither */
+  .label {
+    background: var(--bg);
+    padding: 0.15em 0.45em;
+    margin-left: -0.45em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+</style>

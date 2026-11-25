@@ -10,11 +10,15 @@
     "**/.DS_Store": true,
     "**/Thumbs.db": true,
     "**/node_modules": true,
-    "**/.next": true,
     "**/*.d.ts": true,
     "**/yarn.lock": true,
-    "**/.yarn": true
+    "**/.yarn": true,
+    "**/.astro": true,
+    "**/dist": true
   },
   "editor.formatOnPaste": true,
-  "css.lint.unknownAtRules": "ignore"
+  "css.lint.unknownAtRules": "ignore",
+  "[astro]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  }
 }

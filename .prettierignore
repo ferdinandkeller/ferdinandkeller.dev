@@ -1,0 +1,7 @@
+dist
+.astro
+node_modules
+.yarn
+mise.lock
+yarn.lock
+src/content/blog/**/*.md
