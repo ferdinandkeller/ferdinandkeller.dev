@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content"
 import Base from "../layouts/Base.astro"
 import DitherHero from "../components/DitherHero.astro"
+import Name from "../components/Name.astro"
 import PostList from "../components/PostList.astro"
 import SectionTitle from "../components/SectionTitle.astro"
 import { getPosts } from "../lib/posts"
@@ -20,12 +21,7 @@ const projects = await Promise.all(
   <section slot="hero" class="hero relative isolate flex flex-col justify-end overflow-hidden">
     <DitherHero class="absolute inset-0 -z-10" />
     <div class="mx-auto w-full max-w-6xl px-4 pb-10 sm:px-6 lg:px-10 lg:pb-16">
-      <h1
-        class="name flex flex-col items-start text-[clamp(3.25rem,10vw,7.75rem)] font-semibold tracking-[-0.065em] lowercase"
-      >
-        <span class="bar first">ferdinan<span class="tail">d</span></span>{" "}
-        <span class="bar second">keller<span class="dot tail">.</span></span>
-      </h1>
+      <Name class="text-[clamp(3.25rem,10vw,7.75rem)]" />
       <div class="mt-5 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <div class="flex flex-col items-start gap-1">
           <p class="label text-base sm:text-lg">
@@ -33,6 +29,9 @@ const projects = await Promise.all(
             <a class="link" href={site.company.url}>{site.company.name}</a>
           </p>
           <p class="label text-muted text-sm">{site.location}</p>
+          <a class="cta mt-3 text-sm sm:text-base" href={site.cv} download aria-label="download my cv (pdf)">
+            cv.pdf <span class="arrow" aria-hidden="true">↓</span>
+          </a>
         </div>
         <p class="label text-muted hidden text-xs sm:block">fig. 1 — ordered dither, 8×8 bayer</p>
       </div>
@@ -109,60 +108,24 @@ const projects = await Promise.all(
     }
   }
 
-  /*
-   * The name sits on solid accent bars, like labels stuck on a photocopy.
-   *
-   * Optical padding: the orange is the same thickness (--m) on every edge,
-   * measured from the INK of the letters rather than their boxes. Monospace
-   * glyphs sit in fixed-width boxes with empty space around the shape (the "."
-   * box is mostly empty), so plain padding looks uneven. Offsets below are
-   * Geist Mono 600, in em (measured with canvas measureText):
-   *   ink inset from the glyph box   f 0.066 left · d 0.074 right
-   *                                  k 0.070 left · . 0.227 right
-   *   line-height 0.8 → baseline 0.755 below the line top (ascent 1.005,
-   *   descent 0.295); highest ink ("i" dot) 0.038 below the line top,
-   *   lowest ink (round overshoot) 0.033 above the line bottom.
-   * The last glyph of each line gets no letter-spacing (.tail), because
-   * browsers disagree on trailing spacing.
-   */
-  .name {
-    --m: 0.2em;
-  }
-  .name .bar {
+  /* the one solid call to action: a small accent label, like the name bars */
+  .cta {
     background: var(--accent);
     color: var(--bg);
-    line-height: 0.8;
-    /* the selection highlight is taller than the bar (it uses the font's full
-       height); clipping keeps it inside its own bar, off the other line */
-    overflow: hidden;
+    padding: 0.3em 0.6em;
+    transition:
+      background-color 150ms,
+      color 150ms;
   }
-  .name .tail {
-    letter-spacing: 0;
-  }
-  .name .first {
-    padding: calc(var(--m) - 0.038em) calc(var(--m) - 0.074em) calc(var(--m) - 0.033em)
-      calc(var(--m) - 0.066em);
-  }
-  /* The gap between the lines is --m too: "ferdinand" keeps a full --m below
-     it (that edge is exposed where it sticks out past "keller."), so this bar
-     slides up over that margin (orange on orange, invisible) until its ink
-     starts exactly at the first bar's bottom edge. */
-  .name .second {
-    padding: 0.1em 0 calc(var(--m) - 0.033em) calc(var(--m) - 0.07em);
-    margin-top: calc(-0.1em - 0.045em);
-  }
-  /* the "." box has more empty space on its right (0.227em) than --m:
-     pull the edge in with a negative margin instead of padding */
-  .name .second .tail {
-    margin-right: calc(var(--m) - 0.227em);
-  }
-  .name .dot {
-    color: var(--fg);
-  }
-  /* invert instead of the usual accent, so the selection stays visible on the bar */
-  .name ::selection {
+  .cta:hover {
     background: var(--fg);
-    color: var(--bg);
+  }
+  .cta .arrow {
+    display: inline-block;
+    transition: transform 150ms;
+  }
+  .cta:hover .arrow {
+    transform: translateY(0.12em);
   }
 
   /* small text: page-coloured boxes cut out of the dither */

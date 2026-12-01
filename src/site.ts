@@ -13,6 +13,8 @@ export const site = {
     "I like Rust, Python, SwiftUI and jujutsu, and I like knowing how things work all the way down."
   ],
   email: "ferdinand.keller@proton.me",
+  // printed from /cv by `just cv`, served from public/
+  cv: "/ferdinand-keller-cv.pdf",
   links: [
     { label: "github", href: "https://github.com/ferdinandkeller" },
     { label: "linkedin", href: "https://www.linkedin.com/in/ferdinandkeller/" },

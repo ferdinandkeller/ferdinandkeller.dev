@@ -4,15 +4,24 @@
 /*
  * Two-colour "ink on paper" palette. Tokens are plain hex on purpose: the
  * dither shader reads --bg / --fg / --accent straight from CSS.
+ *
+ * Light backgrounds tried on 2026-11-26 (bg / line / code-bg). The site uses
+ * off-white, the CV (src/pages/cv.astro) uses white:
+ *   paper        #f2f0ea / #d9d6cd / #e9e6de   (the first version)
+ *   light paper  #f6f5f0 / #dfddd6 / #eeede7
+ *   off-white    #fafaf8 / #e4e3df / #f2f2ef   ← site
+ *   white        #ffffff / #e6e5e1 / #f4f4f1   ← cv
+ * To compare them again, re-enable <PaperSwitch /> in src/layouts/Base.astro.
+ * If you change --bg, update theme-color in Base.astro too.
  */
 :root {
   color-scheme: light;
-  --bg: #f2f0ea;
+  --bg: #fafaf8;
   --fg: #141413;
   --muted: #6d6b65;
-  --line: #d9d6cd;
+  --line: #e4e3df;
   --accent: #e2470e;
-  --code-bg: #e9e6de;
+  --code-bg: #f2f2ef;
 }
 
 @media (prefers-color-scheme: dark) {

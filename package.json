@@ -14,6 +14,8 @@
     "check": "astro check",
     "format": "prettier --write .",
     "portrait": "node scripts/portrait/build.mjs",
+    "cv:assets": "node scripts/cv/build.mjs",
+    "cv:pdf": "node scripts/cv/pdf.mjs",
     "import:medium": "node scripts/import-medium.mjs"
   },
   "dependencies": {

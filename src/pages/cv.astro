@@ -1,0 +1,608 @@
+---
+// The CV: one A4 sheet, laid out in mm so it prints 1:1 (Cmd+P → save as PDF,
+// or `just cv`). On screen it's the same sheet, scaled down to fit narrow
+// windows. The header is the home photo as a frozen Bayer dither, with the
+// face left undithered: regenerate it with `just cv-assets`.
+import { getCollection } from "astro:content"
+import { Font } from "astro:assets"
+import Base from "../layouts/Base.astro"
+import Name from "../components/Name.astro"
+import { cv } from "../data/cv"
+import { site } from "../site"
+import { formatDate, getPosts } from "../lib/posts"
+import { fetchStat } from "../lib/stats"
+import dither from "../assets/cv/dither.svg?raw"
+import face from "../assets/cv/face.jpg"
+import meta from "../assets/cv/meta.json"
+
+const posts = await getPosts()
+const projects = await Promise.all(
+  (await getCollection("projects"))
+    .sort((a, b) => a.data.order - b.data.order)
+    .slice(0, 4)
+    .map(async (p) => ({ ...p.data, statLabel: await fetchStat(p.data.stat) }))
+)
+
+const bare = (url: string) =>
+  url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")
+const contact = [
+  { label: site.email, href: `mailto:${site.email}` },
+  { label: site.domain, href: `https://${site.domain}` },
+  ...site.links
+    .filter((l) => l.label !== "medium")
+    .map((l) => ({ label: bare(l.href), href: l.href }))
+]
+
+const w = meta.window
+const geometry = [
+  `--band-h: ${meta.band.height}mm`,
+  `--win-x: ${w.x}mm`,
+  `--win-y: ${w.y}mm`,
+  `--win-w: ${w.width}mm`,
+  `--win-h: ${w.height}mm`
+].join(";")
+---
+
+<Base
+  title="cv"
+  description={`Curriculum vitae of ${site.name}, ${cv.headline}.`}
+>
+  <!-- static font cuts, so the PDF embeds real fonts (see astro.config.mjs) -->
+  <Fragment slot="head">
+    <Font cssVariable="--font-geist-mono-static" preload />
+    <Font cssVariable="--font-geist-static" preload />
+  </Fragment>
+
+  <div class="toolbar text-muted flex items-center justify-between gap-4 pt-2 pb-5 text-xs">
+    <span>
+      curriculum vitae <span class="text-line">/</span> a4
+    </span>
+    <span class="flex gap-4">
+      <button
+        type="button"
+        id="print"
+        class="hover:text-accent transition-colors"
+      >
+        print
+      </button>
+      <a
+        href={site.cv}
+        download
+        class="text-accent hover:text-fg transition-colors"
+      >
+        download pdf ↓
+      </a>
+    </span>
+  </div>
+
+  <div class="sheet-fit">
+    <article class="sheet" style={geometry}>
+      <!-- ── header band ─────────────────────────────────────────────── -->
+      <header class="band">
+        <Fragment set:html={dither} />
+        <div class="face">
+          <img src={face.src} alt={`Portrait of ${site.name}`} />
+        </div>
+        <span class="corner tl" aria-hidden="true"></span>
+        <span class="corner tr" aria-hidden="true"></span>
+        <span class="corner bl" aria-hidden="true"></span>
+        <span class="corner br" aria-hidden="true"></span>
+
+        <div class="title">
+          <Name class="text-[47pt]" />
+          <p class="label mt-[3.4mm] text-[11pt]">
+            {cv.headline} <span class="text-muted">@</span>
+            <a href={site.company.url}>{site.company.name}</a>
+          </p>
+          <p class="label text-muted mt-[0.6mm] text-[8.5pt]">
+            {site.location}
+          </p>
+        </div>
+
+        <p class="caption fig1">fig. 1 — ordered dither, 8×8 bayer</p>
+        <p class="caption fig2">fig. 2 — undithered</p>
+      </header>
+
+      <!-- ── about ───────────────────────────────────────────────────── -->
+      <section class="about">
+        <p class="font-sans text-[10pt] leading-[1.55]">{cv.summary}</p>
+        <ul class="text-[8pt] leading-[1.75]">
+          {contact.map((c) => (
+            <li>
+              <span class="text-muted">›</span> <a href={c.href}>{c.label}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- ── body ────────────────────────────────────────────────────── -->
+      <div class="body">
+        <div class="main">
+          <section>
+            <h2 class="heading">
+              <span class="index">01</span>experience<span class="rule"></span>
+            </h2>
+            {cv.experience.map((job) => (
+              <div class="entry">
+                <p class="when">
+                  {job.from} — {job.to}
+                </p>
+                <div>
+                  <p class="what">
+                    {job.role} <span class="text-muted">@</span>{" "}
+                    {"url" in job ? <a href={job.url}>{job.org}</a> : job.org}
+                  </p>
+                  <p class="where">
+                    {["kind" in job && job.kind, "place" in job && job.place]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                  <ul class="points">
+                    {job.points.map((point) => (
+                      <li>{point}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ))}
+          </section>
+
+          <section>
+            <h2 class="heading">
+              <span class="index">02</span>education<span class="rule"></span>
+            </h2>
+            {cv.education.map((school) => (
+              <div class="entry">
+                <p class="when">
+                  {school.from} — {school.to}
+                </p>
+                <div>
+                  <p class="what">{school.title}</p>
+                  <p class="where">
+                    {school.org} · {school.place}
+                  </p>
+                  <p class="note">{school.note}</p>
+                </div>
+              </div>
+            ))}
+          </section>
+
+          <section>
+            <h2 class="heading">
+              <span class="index">03</span>open source<span class="rule"></span>
+            </h2>
+            <ul class="projects">
+              {projects.map((project) => (
+                <li>
+                  <a href={project.url}>
+                    <span class="flex items-baseline justify-between gap-[2mm]">
+                      <span class="font-semibold">{project.name}</span>
+                      <span class="text-muted text-[7pt]">
+                        {project.language}
+                      </span>
+                    </span>
+                    <span class="desc text-muted font-sans text-[8pt] leading-[1.45]">
+                      {project.description}
+                    </span>
+                    {project.statLabel && (
+                      <span class="text-accent mt-auto text-[7pt] tabular-nums">
+                        {project.statLabel}
+                      </span>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <aside class="side">
+          <section>
+            <h2 class="heading">
+              <span class="index">04</span>skills<span class="rule"></span>
+            </h2>
+            <dl class="skills">
+              {cv.skills.map((s) => (
+                <>
+                  <dt>{s.group}</dt>
+                  <dd>
+                    {s.items.map((item) => {
+                      // keep the span on one line: inner whitespace would show around ::before/::after
+                      const fav = item.endsWith(" ■")
+                      const label = fav ? item.slice(0, -2) : item
+                      return <span class:list={["item", { fav }]}>{label}</span>
+                    })}
+                  </dd>
+                </>
+              ))}
+              <dt>spoken</dt>
+              <dd>
+                {cv.languages.map((l) => (
+                  <span class="item">{l}</span>
+                ))}
+              </dd>
+            </dl>
+            <p class="text-muted mt-[1.6mm] text-[6.5pt]">
+              <span class="fav-mark"></span>favourites
+            </p>
+          </section>
+
+          <section>
+            <h2 class="heading">
+              <span class="index">05</span>writing<span class="rule"></span>
+            </h2>
+            <ol class="posts">
+              {posts.map((post) => (
+                <li>
+                  <time datetime={post.data.pubDate.toISOString()}>
+                    {formatDate(post.data.pubDate).slice(0, 7)}
+                  </time>
+                  <a href={`https://${site.domain}/blog/${post.id}/`}>
+                    {post.data.title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </aside>
+      </div>
+    </article>
+  </div>
+</Base>
+
+<style>
+  /* this page swaps the variable fonts for static cuts (fast PDFs) */
+  :global(html:root) {
+    --font-geist-mono: var(--font-geist-mono-static);
+    --font-geist: var(--font-geist-static);
+  }
+
+  /* ── the sheet is white paper, whatever the site theme ─────────────── */
+  /* (the site uses off-white, see global.css). The header images are baked
+     onto this white by scripts/cv/build.mjs: change PAPER there too. Nothing
+     on the sheet is transparent or blended, so the PDF stays cheap to draw. */
+  .sheet {
+    color-scheme: light;
+    --bg: #ffffff;
+    --fg: #141413;
+    --muted: #6d6b65;
+    --line: #e6e5e1;
+    --accent: #e2470e;
+    --pad: 14mm;
+
+    position: relative;
+    width: 210mm;
+    height: 297mm;
+    margin-inline: auto;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 8pt;
+    line-height: 1.4;
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--fg) 8%, transparent),
+      0 30px 60px -30px rgb(0 0 0 / 0.35);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .sheet a:hover {
+    color: var(--accent);
+  }
+
+  /* ── header band ───────────────────────────────────────────────────── */
+  .band {
+    position: relative;
+    height: var(--band-h);
+  }
+  /* inlined vector dots (one path), so not covered by scoped styles */
+  .band :global(.dither) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    shape-rendering: crispEdges;
+  }
+  .face {
+    position: absolute;
+    left: var(--win-x);
+    top: var(--win-y);
+    width: var(--win-w);
+    height: var(--win-h);
+  }
+  .face img {
+    width: 100%;
+    height: 100%;
+  }
+  /* viewfinder marks on the window */
+  .corner {
+    --len: 2.6mm;
+    --t: 0.5mm;
+    --o: 1.2mm;
+    position: absolute;
+    width: var(--len);
+    height: var(--len);
+    border: 0 solid var(--accent);
+  }
+  .tl {
+    left: calc(var(--win-x) - var(--o));
+    top: calc(var(--win-y) - var(--o));
+    border-width: var(--t) 0 0 var(--t);
+  }
+  .tr {
+    left: calc(var(--win-x) + var(--win-w) + var(--o) - var(--len));
+    top: calc(var(--win-y) - var(--o));
+    border-width: var(--t) var(--t) 0 0;
+  }
+  .bl {
+    left: calc(var(--win-x) - var(--o));
+    top: calc(var(--win-y) + var(--win-h) + var(--o) - var(--len));
+    border-width: 0 0 var(--t) var(--t);
+  }
+  .br {
+    left: calc(var(--win-x) + var(--win-w) + var(--o) - var(--len));
+    top: calc(var(--win-y) + var(--win-h) + var(--o) - var(--len));
+    border-width: 0 var(--t) var(--t) 0;
+  }
+
+  .title {
+    position: absolute;
+    left: var(--pad);
+    bottom: 6mm;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  /* small text: page-coloured boxes cut out of the dither */
+  .label {
+    background: var(--bg);
+    padding: 0.15em 0.45em;
+    margin-left: -0.45em;
+  }
+  .caption {
+    position: absolute;
+    font-size: 6.5pt;
+    color: var(--muted);
+    background: var(--bg);
+    padding: 0.2em 0.5em;
+  }
+  .fig1 {
+    right: calc(var(--pad) - 0.5em);
+    bottom: 6mm;
+  }
+  .fig2 {
+    left: calc(var(--win-x) - 1.2mm - 0.5em);
+    top: calc(var(--win-y) + var(--win-h) + 2.4mm);
+  }
+
+  /* ── about ─────────────────────────────────────────────────────────── */
+  .about {
+    display: grid;
+    grid-template-columns: 1fr 60mm;
+    gap: 9mm;
+    padding: 4mm var(--pad) 0;
+  }
+  .about p {
+    max-width: 52ch;
+  }
+
+  /* ── body ──────────────────────────────────────────────────────────── */
+  .body {
+    display: grid;
+    grid-template-columns: 1fr 60mm;
+    gap: 9mm;
+    padding: 6mm var(--pad) 0;
+  }
+  .main,
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 6mm;
+  }
+
+  .heading {
+    display: flex;
+    align-items: center;
+    gap: 2.6mm;
+    margin-bottom: 3mm;
+    font-size: 9pt;
+    font-weight: 600;
+  }
+  .index {
+    color: var(--accent);
+    font-size: 7pt;
+    font-variant-numeric: tabular-nums;
+  }
+  .rule {
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .entry {
+    display: grid;
+    grid-template-columns: 19mm 1fr;
+    gap: 3mm;
+  }
+  .entry + .entry {
+    margin-top: 3.6mm;
+  }
+  .when {
+    color: var(--muted);
+    font-size: 7.5pt;
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.25mm;
+  }
+  .what {
+    font-weight: 600;
+    font-size: 8.5pt;
+  }
+  .where {
+    color: var(--muted);
+    font-size: 7.5pt;
+  }
+  .points,
+  .note {
+    margin-top: 1.2mm;
+    font-family: var(--font-geist), system-ui, sans-serif;
+    font-size: 8.5pt;
+    line-height: 1.45;
+  }
+  .points li {
+    position: relative;
+    padding-left: 3.4mm;
+  }
+  .points li + li {
+    margin-top: 0.6mm;
+  }
+  .points li::before {
+    content: "›";
+    position: absolute;
+    left: 0;
+    color: var(--muted);
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+  }
+
+  .projects {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--line);
+  }
+  .projects li {
+    border-bottom: 1px solid var(--line);
+  }
+  .projects li:nth-child(odd) {
+    border-right: 1px solid var(--line);
+  }
+  .projects a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8mm;
+    height: 100%;
+    padding: 2.2mm 3mm 2.2mm 0;
+  }
+  .projects li:nth-child(even) a {
+    padding-left: 3mm;
+  }
+
+  .skills {
+    display: grid;
+    grid-template-columns: 14mm 1fr;
+    gap: 1.2mm 2mm;
+    font-size: 7.5pt;
+    line-height: 1.45;
+  }
+  .skills dt {
+    color: var(--muted);
+  }
+  .skills dd {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  /* items never break; the separator trails each one, so a line never starts with it */
+  .item {
+    white-space: nowrap;
+  }
+  .item:not(:last-child)::after {
+    content: "·";
+    color: #a7a59f; /* muted, lighter; solid (no opacity) to keep the PDF flat */
+    margin-inline: 0.45em;
+  }
+  .fav::before,
+  .fav-mark::before {
+    content: "";
+    display: inline-block;
+    width: 0.55em;
+    height: 0.55em;
+    margin-right: 0.35em;
+    background: var(--accent);
+    vertical-align: 0.05em;
+  }
+
+  .posts {
+    border-top: 1px solid var(--line);
+    font-size: 7.5pt;
+    line-height: 1.4;
+  }
+  .posts li {
+    display: grid;
+    grid-template-columns: 12.5mm 1fr;
+    gap: 1.5mm;
+    padding: 1.4mm 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .posts a,
+  .projects .desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  .posts time {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── screen ────────────────────────────────────────────────────────── */
+  .sheet {
+    /* never squeezed: narrow screens scale the whole sheet down (script below) */
+    flex-shrink: 0;
+  }
+  .sheet-fit {
+    display: flex;
+    justify-content: center;
+  }
+  .toolbar {
+    width: min(100%, 210mm);
+    margin-inline: auto;
+  }
+
+  /* ── print: just the sheet, 1:1 ────────────────────────────────────── */
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  @media print {
+    :global(html),
+    :global(body) {
+      background: #ffffff !important;
+    }
+    :global(body > header),
+    :global(body > footer),
+    :global(body > a[href="#main"]),
+    .toolbar {
+      display: none !important;
+    }
+    :global(main) {
+      padding: 0 !important;
+      margin: 0 !important;
+      max-width: none !important;
+    }
+    .sheet {
+      zoom: 1 !important;
+      box-shadow: none;
+      /* a hair under A4, so rounding never spills onto a blank second page */
+      height: 296.8mm;
+    }
+  }
+</style>
+
+<script>
+  document
+    .getElementById("print")
+    ?.addEventListener("click", () => window.print())
+
+  // scale the sheet down on narrow screens (print resets it to 1:1)
+  const sheet = document.querySelector<HTMLElement>(".sheet")
+  const fit = () => {
+    if (!sheet?.parentElement) return
+    sheet.style.zoom = ""
+    const scale = Math.min(
+      1,
+      sheet.parentElement.clientWidth / sheet.offsetWidth
+    )
+    sheet.style.zoom = scale < 1 ? String(scale) : ""
+  }
+  fit()
+  addEventListener("resize", fit)
+</script>
