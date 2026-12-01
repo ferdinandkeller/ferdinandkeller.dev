@@ -32,6 +32,25 @@ export default defineConfig({
       weights: ["300 700"],
       subsets: ["latin", "latin-ext"],
       fallbacks: ["system-ui", "sans-serif"]
+    },
+    // Static cuts for the CV (/cv) only: Chrome embeds variable fonts in a PDF
+    // as Type 3 (every glyph a vector drawing, slow to scroll). Exact weights
+    // make fontsource serve static files, which embed as real TrueType.
+    {
+      provider: fontProviders.fontsource(),
+      name: "Geist Mono",
+      cssVariable: "--font-geist-mono-static",
+      weights: [400, 600],
+      subsets: ["latin", "latin-ext"],
+      fallbacks: ["ui-monospace", "monospace"]
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: "Geist",
+      cssVariable: "--font-geist-static",
+      weights: [400],
+      subsets: ["latin", "latin-ext"],
+      fallbacks: ["system-ui", "sans-serif"]
     }
   ]
 })

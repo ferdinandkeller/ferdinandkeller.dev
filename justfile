@@ -45,6 +45,14 @@ build:
 portrait source="photo.jpg":
     {{ yarn }} portrait {{ source }}
 
+# regenerate the CV header (src/assets/cv/*: frozen dither + undithered face) from a photo
+cv-assets source="photo.jpg":
+    {{ yarn }} cv:assets {{ source }}
+
+# print /cv to public/ferdinand-keller-cv.pdf (the home page's download; commit it). Uses your installed Chrome
+cv: build
+    {{ yarn }} cv:pdf
+
 # (re)import posts from the Medium RSS feed into src/content/blog (never overwrites edited posts)
 import-medium:
     {{ yarn }} import:medium

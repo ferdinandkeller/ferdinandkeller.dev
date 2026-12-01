@@ -1,0 +1,76 @@
+---
+// "ferdinand / keller." on solid accent bars, like labels stuck on a photocopy.
+// Used by the home header and the CV. Size it with a font-size class.
+interface Props {
+  class?: string
+}
+---
+
+<h1
+  class:list={[
+    "name flex flex-col items-start font-semibold tracking-[-0.065em] lowercase",
+    Astro.props.class
+  ]}
+>
+  <span class="bar first">ferdinan<span class="tail">d</span></span>{" "}
+  <span class="bar second">keller<span class="dot tail">.</span></span>
+</h1>
+
+<style>
+  /*
+   * Optical padding: the orange is the same thickness (--m) on every edge,
+   * measured from the INK of the letters rather than their boxes. Monospace
+   * glyphs sit in fixed-width boxes with empty space around the shape (the "."
+   * box is mostly empty), so plain padding looks uneven. Offsets below are
+   * Geist Mono 600, in em (measured with canvas measureText):
+   *   ink inset from the glyph box   f 0.066 left · d 0.074 right
+   *                                  k 0.070 left · . 0.227 right
+   *   line-height 0.8 → baseline 0.755 below the line top (ascent 1.005,
+   *   descent 0.295); highest ink ("i" dot) 0.038 below the line top,
+   *   lowest ink (round overshoot) 0.033 above the line bottom.
+   * The last glyph of each line gets no letter-spacing (.tail), because
+   * browsers disagree on trailing spacing.
+   */
+  .name {
+    --m: 0.2em;
+  }
+  .bar {
+    background: var(--accent);
+    color: var(--bg);
+    line-height: 0.8;
+    /* the selection highlight is taller than the bar (it uses the font's full
+       height); clipping keeps it inside its own bar, off the other line */
+    overflow: hidden;
+    /* solid colour is the whole point: keep it when printed */
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .tail {
+    letter-spacing: 0;
+  }
+  .first {
+    padding: calc(var(--m) - 0.038em) calc(var(--m) - 0.074em)
+      calc(var(--m) - 0.033em) calc(var(--m) - 0.066em);
+  }
+  /* The gap between the lines is --m too: "ferdinand" keeps a full --m below
+     it (that edge is exposed where it sticks out past "keller."), so this bar
+     slides up over that margin (orange on orange, invisible) until its ink
+     starts exactly at the first bar's bottom edge. */
+  .second {
+    padding: 0.1em 0 calc(var(--m) - 0.033em) calc(var(--m) - 0.07em);
+    margin-top: calc(-0.1em - 0.045em);
+  }
+  /* the "." box has more empty space on its right (0.227em) than --m:
+     pull the edge in with a negative margin instead of padding */
+  .second .tail {
+    margin-right: calc(var(--m) - 0.227em);
+  }
+  .dot {
+    color: var(--fg);
+  }
+  /* invert instead of the usual accent, so the selection stays visible on the bar */
+  .name ::selection {
+    background: var(--fg);
+    color: var(--bg);
+  }
+</style>
