@@ -42,7 +42,7 @@ const nav = [
       aria-label="toggle dark mode"
       title="toggle dark mode"
     >
-      <svg viewBox="0 0 16 16" class="size-4" aria-hidden="true">
+      <svg viewBox="0 0 16 16" class="size-4 transition-transform duration-300 motion-reduce:transition-none" aria-hidden="true">
         <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
         <path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"></path>
       </svg>
@@ -51,15 +51,29 @@ const nav = [
 </header>
 
 <script>
+  // the toggle flips the system scheme; "theme-flip" stores the scheme flipped (read in Base.astro)
+  const root = document.documentElement
+  const dark = matchMedia("(prefers-color-scheme: dark)")
   const button = document.getElementById("theme-toggle")
-  button?.addEventListener("click", () => {
-    const root = document.documentElement
-    const current =
-      root.dataset.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
-    const next = current === "dark" ? "light" : "dark"
-    root.dataset.theme = next
+  const icon = button?.querySelector("svg")
+  let turns = 0
+
+  const followSystem = () => {
+    delete root.dataset.theme
     try {
-      localStorage.setItem("theme", next)
+      localStorage.removeItem("theme-flip")
+    } catch {}
+  }
+
+  button?.addEventListener("click", () => {
+    turns += 0.5
+    if (icon) icon.style.rotate = `${turns}turn`
+    if (root.dataset.theme) return followSystem()
+    const system = dark.matches ? "dark" : "light"
+    root.dataset.theme = system === "dark" ? "light" : "dark"
+    try {
+      localStorage.setItem("theme-flip", system)
     } catch {}
   })
+  dark.addEventListener("change", followSystem)
 </script>

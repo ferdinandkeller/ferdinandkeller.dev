@@ -55,7 +55,8 @@ const ogUrl = new URL(og.src, Astro.site)
     <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0d0d0c" media="(prefers-color-scheme: dark)" />
     <meta name="author" content={site.name} />
-    <!-- the site has its own dark mode: ask Dark Reader not to re-colour it -->
+    <!-- the site has its own dark mode: browsers must not force-darken it, nor Dark Reader re-colour it -->
+    <meta name="color-scheme" content="light dark" />
     <meta name="darkreader-lock" />
 
     <meta property="og:type" content={type} />
@@ -75,10 +76,12 @@ const ogUrl = new URL(og.src, Astro.site)
     <slot name="head" />
 
     <script is:inline>
-      // apply the saved theme before first paint (no flash)
+      // apply a toggle flip before first paint (no flash); it holds only while the system scheme it flipped is unchanged
       try {
-        const theme = localStorage.getItem("theme")
-        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme
+        const system = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+        if (localStorage.getItem("theme-flip") === system)
+          document.documentElement.dataset.theme = system === "dark" ? "light" : "dark"
+        else localStorage.removeItem("theme-flip")
       } catch {}
       document.documentElement.classList.add("js")
     </script>
