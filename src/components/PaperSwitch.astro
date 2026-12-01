@@ -38,10 +38,7 @@ const papers = [
   }
 ]
 const tokens = papers
-  .map(
-    (p) =>
-      `:root[data-paper="${p.id}"]{--paper:${p.bg};--paper-line:${p.line};--paper-code:${p.code}}`
-  )
+  .map((p) => `:root[data-paper="${p.id}"]{--paper:${p.bg};--paper-line:${p.line};--paper-code:${p.code}}`)
   .join("")
 ---
 
@@ -50,12 +47,7 @@ const tokens = papers
 <div class="paper-switch" data-paper-switch>
   <span class="text-muted">light bg</span>
   {papers.map((p) => (
-    <button
-      type="button"
-      data-id={p.id}
-      title={`${p.label} ${p.bg}`}
-      style={`--swatch: ${p.bg}`}
-    >
+    <button type="button" data-id={p.id} title={`${p.label} ${p.bg}`} style={`--swatch: ${p.bg}`}>
       <span class="sr-only">{p.label}</span>
     </button>
   ))}
@@ -74,10 +66,8 @@ const tokens = papers
     try {
       localStorage.setItem("paper", paper.id)
     } catch {}
-    for (const b of ui.querySelectorAll("button"))
-      b.setAttribute("aria-pressed", String(b.dataset.id === paper.id))
-    ui.querySelector("[data-paper-label]").textContent =
-      `${paper.label} ${paper.bg}`
+    for (const b of ui.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.id === paper.id))
+    ui.querySelector("[data-paper-label]").textContent = `${paper.label} ${paper.bg}`
   }
 
   let saved = null
@@ -91,13 +81,7 @@ const tokens = papers
     if (button) apply(button.dataset.id)
   })
   addEventListener("keydown", (e) => {
-    if (
-      e.key !== "p" ||
-      e.metaKey ||
-      e.ctrlKey ||
-      e.altKey ||
-      e.target.closest?.("input, textarea, [contenteditable]")
-    )
+    if (e.key !== "p" || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("input, textarea, [contenteditable]"))
       return
     apply(ids[(ids.indexOf(root.dataset.paper) + 1) % ids.length])
   })

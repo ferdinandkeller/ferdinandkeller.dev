@@ -18,10 +18,7 @@ const REVEAL = 16
 const UNIFORM_FLOATS = 20 // 80 bytes, a multiple of 16
 
 /** Resolves to null when WebGPU isn't available; throws if setup fails half-way. */
-export async function createWebGPUBackend(
-  canvas: HTMLCanvasElement,
-  scene: Scene
-): Promise<Backend | null> {
+export async function createWebGPUBackend(canvas: HTMLCanvasElement, scene: Scene): Promise<Backend | null> {
   if (!navigator.gpu) return null
   const adapter = await navigator.gpu.requestAdapter({ powerPreference: "low-power" })
   if (!adapter) return null
@@ -62,8 +59,7 @@ export async function createWebGPUBackend(
     size: [width, height],
     format: "rgba8unorm",
     mipLevelCount,
-    usage:
-      GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT
+    usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT
   })
   let level: ImageBitmap | HTMLCanvasElement = await createImageBitmap(photo)
   for (let i = 0; i < mipLevelCount; i++) {

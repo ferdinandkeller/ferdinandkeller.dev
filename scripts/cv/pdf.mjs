@@ -15,25 +15,17 @@ import { fileURLToPath } from "node:url"
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..")
 const out = resolve(root, process.argv[2] ?? "public/ferdinand-keller-cv.pdf")
-const chrome =
-  process.env.CHROME ??
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+const chrome = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 const port = 4329
 const url = `http://localhost:${port}/cv/`
 
-if (!existsSync(join(root, "dist/cv/index.html")))
-  throw new Error("dist/cv/ is missing: run `astro build` first")
-if (!existsSync(chrome))
-  throw new Error(`Chrome not found at ${chrome}: set CHROME`)
+if (!existsSync(join(root, "dist/cv/index.html"))) throw new Error("dist/cv/ is missing: run `astro build` first")
+if (!existsSync(chrome)) throw new Error(`Chrome not found at ${chrome}: set CHROME`)
 
-const preview = spawn(
-  join(root, "node_modules/.bin/astro"),
-  ["preview", "--port", String(port), "--ignore-lock"],
-  {
-    cwd: root,
-    stdio: "ignore"
-  }
-)
+const preview = spawn(join(root, "node_modules/.bin/astro"), ["preview", "--port", String(port), "--ignore-lock"], {
+  cwd: root,
+  stdio: "ignore"
+})
 
 try {
   // wait for the preview server

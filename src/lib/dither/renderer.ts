@@ -33,8 +33,7 @@ function hexToRgb(hex: string): [number, number, number] {
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
 }
 
-const luminance = ([r, g, b]: [number, number, number]) =>
-  0.2126 * r + 0.7152 * g + 0.0722 * b
+const luminance = ([r, g, b]: [number, number, number]) => 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 async function loadImage(src: string) {
   const img = new Image()
@@ -49,10 +48,7 @@ async function loadImage(src: string) {
  * available (the caller keeps showing the static fallback). The canvas must sit
  * in a positioned element that defines the header size.
  */
-export async function mountDither(
-  canvas: HTMLCanvasElement,
-  options: DitherOptions
-): Promise<(() => void) | null> {
+export async function mountDither(canvas: HTMLCanvasElement, options: DitherOptions): Promise<(() => void) | null> {
   const host = canvas.parentElement
   if (!host) return null
   const scene: Scene = {

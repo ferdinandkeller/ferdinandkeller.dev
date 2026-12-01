@@ -63,53 +63,19 @@ export const cv = {
   skills: [
     {
       group: "languages",
-      items: [
-        "Python ■",
-        "Rust ■",
-        "TypeScript",
-        "Swift",
-        "C",
-        "Zig",
-        "Kotlin / Java",
-        "Bash"
-      ]
+      items: ["Python ■", "Rust ■", "TypeScript", "Swift", "C", "Zig", "Kotlin / Java", "Bash"]
     },
     {
       group: "ai / ml",
-      items: [
-        "PyTorch",
-        "LangChain",
-        "RAG",
-        "LoRA / QLoRA",
-        "llama.cpp",
-        "Marimo",
-        "LiveKit"
-      ]
+      items: ["PyTorch", "LangChain", "RAG", "LoRA / QLoRA", "llama.cpp", "Marimo", "LiveKit"]
     },
     {
       group: "data",
-      items: [
-        "PostgreSQL / Citus",
-        "MongoDB",
-        "SQLite",
-        "Redis / Valkey",
-        "Kafka",
-        "ChromaDB"
-      ]
+      items: ["PostgreSQL / Citus", "MongoDB", "SQLite", "Redis / Valkey", "Kafka", "ChromaDB"]
     },
     {
       group: "infra",
-      items: [
-        "Docker",
-        "Kubernetes",
-        "Talos Linux",
-        "Pulumi",
-        "OpenTofu",
-        "Ansible",
-        "ArgoCD",
-        "Nix",
-        "GitHub Actions"
-      ]
+      items: ["Docker", "Kubernetes", "Talos Linux", "Pulumi", "OpenTofu", "Ansible", "ArgoCD", "Nix", "GitHub Actions"]
     },
     { group: "telemetry", items: ["OpenTelemetry", "Grafana LGTM"] },
     { group: "cloud", items: ["AWS", "GCP", "Scaleway", "OVH"] },
