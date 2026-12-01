@@ -19,14 +19,12 @@ const config = JSON.stringify({ aspect: meta.aspect, focus: meta.focus })
 const position = `${(meta.focus.x * 100).toFixed(1)}% ${(meta.focus.y * 100).toFixed(1)}%`
 ---
 
-<div
-  class:list={["dither-hero overflow-hidden", Astro.props.class]}
-  style={`--focus: ${position}`}
-  aria-hidden="true"
->
+<div class:list={["dither-hero overflow-hidden", Astro.props.class]} style={`--focus: ${position}`} aria-hidden="true">
   <!-- one pixel per dot, sized by the script and scaled up with crisp edges -->
   <canvas class="absolute top-0 left-0" data-photo={texture.src} data-config={config}></canvas>
-  <noscript><img class="fallback" src={texture.src} alt="" /></noscript>
+  <noscript>
+    <img class="fallback" src={texture.src} alt="" />
+  </noscript>
 </div>
 
 <style>

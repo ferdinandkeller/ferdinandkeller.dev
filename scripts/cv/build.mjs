@@ -60,8 +60,7 @@ const smoothstep = (a, b, x) => {
 const fract = (x) => x - Math.floor(x)
 const mix = (a, b, t) => a + (b - a) * t
 
-const bayer2 = (x, y) =>
-  fract(0.5 * Math.floor(x) + Math.floor(y) * Math.floor(y) * 0.75)
+const bayer2 = (x, y) => fract(0.5 * Math.floor(x) + Math.floor(y) * Math.floor(y) * 0.75)
 const bayer4 = (x, y) => bayer2(0.5 * x, 0.5 * y) * 0.25 + bayer2(x, y)
 const bayer8 = (x, y) => bayer4(0.5 * x, 0.5 * y) * 0.25 + bayer2(x, y)
 
@@ -80,11 +79,7 @@ function noise(x, y) {
   const fy = y - iy
   const wx = fx * fx * (3 - 2 * fx)
   const wy = fy * fy * (3 - 2 * fy)
-  return mix(
-    mix(hash(ix, iy), hash(ix + 1, iy), wx),
-    mix(hash(ix, iy + 1), hash(ix + 1, iy + 1), wx),
-    wy
-  )
+  return mix(mix(hash(ix, iy), hash(ix + 1, iy), wx), mix(hash(ix, iy + 1), hash(ix + 1, iy + 1), wx), wy)
 }
 
 /** Greyscale photo resampled so one pixel = `mm` on the page, clamped past its edges. */
@@ -182,8 +177,7 @@ for (let j = 0; j < fh; j++) {
     // same value the dots average to, shown as a continuous tone
     const value = mix(1, toneOf(fullL(x, y)), strength(x, y))
     const o = (j * fw + i) * 3
-    for (let k = 0; k < 3; k++)
-      face[o + k] = Math.round(mix(INK[k], PAPER[k], value))
+    for (let k = 0; k < 3; k++) face[o + k] = Math.round(mix(INK[k], PAPER[k], value))
   }
 }
 const faceInfo = await sharp(face, {

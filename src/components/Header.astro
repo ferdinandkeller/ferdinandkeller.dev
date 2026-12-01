@@ -24,17 +24,15 @@ const nav = [
     <span class="group-hover:text-accent transition-colors">{site.domain}</span>
   </a>
   <nav class="flex items-center gap-4 sm:gap-6" aria-label="main">
-    {
-      nav.map((item) => (
-        <a
-          href={item.href}
-          class:list={["hover:text-accent transition-colors", item.active ? "text-fg" : "text-muted"]}
-          aria-current={item.active ? "page" : undefined}
-        >
-          {item.label}
-        </a>
-      ))
-    }
+    {nav.map((item) => (
+      <a
+        href={item.href}
+        class:list={["hover:text-accent transition-colors", item.active ? "text-fg" : "text-muted"]}
+        aria-current={item.active ? "page" : undefined}
+      >
+        {item.label}
+      </a>
+    ))}
     <button
       type="button"
       id="theme-toggle"
@@ -42,7 +40,11 @@ const nav = [
       aria-label="toggle dark mode"
       title="toggle dark mode"
     >
-      <svg viewBox="0 0 16 16" class="size-4 transition-transform duration-300 motion-reduce:transition-none" aria-hidden="true">
+      <svg
+        viewBox="0 0 16 16"
+        class="size-4 transition-transform duration-300 motion-reduce:transition-none"
+        aria-hidden="true"
+      >
         <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
         <path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"></path>
       </svg>

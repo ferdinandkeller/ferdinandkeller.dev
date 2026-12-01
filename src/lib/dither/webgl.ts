@@ -55,9 +55,10 @@ export function createWebGLBackend(canvas: HTMLCanvasElement, scene: Scene): Bac
     throw new Error(gl.getProgramInfoLog(program) ?? "program link failed")
   }
   gl.useProgram(program)
-  const u = Object.fromEntries(
-    UNIFORMS.map((name) => [name, gl.getUniformLocation(program, name)])
-  ) as Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>
+  const u = Object.fromEntries(UNIFORMS.map((name) => [name, gl.getUniformLocation(program, name)])) as Record<
+    (typeof UNIFORMS)[number],
+    WebGLUniformLocation | null
+  >
 
   // raw values: no colour management, no premultiplication
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE)

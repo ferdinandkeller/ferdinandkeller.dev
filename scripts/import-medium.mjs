@@ -18,16 +18,13 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const blogDir = join(root, "src/content/blog")
 const args = process.argv.slice(2)
 const force = args.includes("--force")
-const feedSource =
-  args.find((a) => !a.startsWith("--")) ??
-  "https://medium.com/feed/@ferdinandkeller"
+const feedSource = args.find((a) => !a.startsWith("--")) ?? "https://medium.com/feed/@ferdinandkeller"
 
 // Medium slugs can be very long; shorter URLs on the site.
 const SLUG_OVERRIDES = {
   "creating-a-production-ready-self-hosted-kubernetes-cluster-from-scratch-on-a-vps-ipv6-compatible":
     "self-hosted-kubernetes-on-a-vps",
-  "creating-a-docker-in-docker-dind-container-with-any-base-image":
-    "docker-in-docker-with-any-base-image"
+  "creating-a-docker-in-docker-dind-container-with-any-base-image": "docker-in-docker-with-any-base-image"
 }
 
 const UA = "Mozilla/5.0 (compatible; ferdinandkeller.dev importer)"
@@ -52,9 +49,7 @@ const tag = (xml, name) => {
   return m ? unwrap(m[1]).trim() : undefined
 }
 const tags = (xml, name) =>
-  [...xml.matchAll(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`, "g"))].map(
-    (m) => unwrap(m[1]).trim()
-  )
+  [...xml.matchAll(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`, "g"))].map((m) => unwrap(m[1]).trim())
 
 const yamlString = (s) => JSON.stringify(s) // JSON strings are valid YAML scalars
 
@@ -81,9 +76,7 @@ function makeTurndown() {
   td.addRule("mediumPre", {
     filter: "pre",
     replacement(_content, node) {
-      const html = node.innerHTML
-        .replace(/<br\s*\/?>/gi, "\n")
-        .replace(/<[^>]+>/g, "")
+      const html = node.innerHTML.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "")
       const code = decode(html).replace(/\n+$/, "")
       const lang = guessLanguage(code)
       const fence = code.includes("```") ? "````" : "```"
@@ -105,9 +98,7 @@ function makeTurndown() {
 
   // Medium's stats tracking pixel.
   td.addRule("trackingPixel", {
-    filter: (node) =>
-      node.nodeName === "IMG" &&
-      /medium\.com\/_\/stat/.test(node.getAttribute("src") ?? ""),
+    filter: (node) => node.nodeName === "IMG" && /medium\.com\/_\/stat/.test(node.getAttribute("src") ?? ""),
     replacement: () => ""
   })
 
@@ -118,13 +109,7 @@ async function download(url, destNoExt) {
   const res = await fetch(url, { headers: { "user-agent": UA } })
   if (!res.ok) throw new Error(`${res.status} for ${url}`)
   const type = res.headers.get("content-type") ?? ""
-  const ext = type.includes("png")
-    ? "png"
-    : type.includes("webp")
-      ? "webp"
-      : type.includes("gif")
-        ? "gif"
-        : "jpg"
+  const ext = type.includes("png") ? "png" : type.includes("webp") ? "webp" : type.includes("gif") ? "gif" : "jpg"
   const file = `${destNoExt}.${ext}`
   writeFileSync(file, Buffer.from(await res.arrayBuffer()))
   return file
@@ -186,16 +171,11 @@ async function main() {
     // Inline images (rare on these posts) are downloaded too.
     let n = 0
     for (const m of [...body.matchAll(/!\[([^\]]*)\]\((https:\/\/[^)]+)\)/g)]) {
-      const saved = await download(
-        m[2].replace(/\/max\/\d+\//, "/max/2400/"),
-        join(dir, `image-${++n}`)
-      )
+      const saved = await download(m[2].replace(/\/max\/\d+\//, "/max/2400/"), join(dir, `image-${++n}`))
       body = body.replace(m[2], `./${saved.split("/").pop()}`)
     }
 
-    const firstParagraph = body
-      .split("\n\n")
-      .find((p) => p && !/^(#|`|!|<|-|\d+\.)/.test(p))
+    const firstParagraph = body.split("\n\n").find((p) => p && !/^(#|`|!|<|-|\d+\.)/.test(p))
     const description = (firstParagraph ?? "")
       .replace(/[*_`[\]]|\([^)]*\)/g, "")
       .replace(/\s+/g, " ")

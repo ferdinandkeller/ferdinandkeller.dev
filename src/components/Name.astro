@@ -6,14 +6,13 @@ interface Props {
 }
 ---
 
-<h1
-  class:list={[
-    "name flex flex-col items-start font-semibold tracking-[-0.065em] lowercase",
-    Astro.props.class
-  ]}
->
-  <span class="bar first">ferdinan<span class="tail">d</span></span>{" "}
-  <span class="bar second">keller<span class="dot tail">.</span></span>
+<h1 class:list={["name flex flex-col items-start font-semibold tracking-[-0.065em] lowercase", Astro.props.class]}>
+  <span class="bar first">
+    ferdinan<span class="tail">d</span>
+  </span>{" "}
+  <span class="bar second">
+    keller<span class="dot tail">.</span>
+  </span>
 </h1>
 
 <style>
@@ -49,8 +48,7 @@ interface Props {
     letter-spacing: 0;
   }
   .first {
-    padding: calc(var(--m) - 0.038em) calc(var(--m) - 0.074em)
-      calc(var(--m) - 0.033em) calc(var(--m) - 0.066em);
+    padding: calc(var(--m) - 0.038em) calc(var(--m) - 0.074em) calc(var(--m) - 0.033em) calc(var(--m) - 0.066em);
   }
   /* The gap between the lines is --m too: "ferdinand" keeps a full --m below
      it (that edge is exposed where it sticks out past "keller."), so this bar

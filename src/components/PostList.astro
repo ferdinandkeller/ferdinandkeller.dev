@@ -9,27 +9,25 @@ const { posts, descriptions = false } = Astro.props
 ---
 
 <ol class="border-line border-t">
-  {
-    posts.map((post) => (
-      <li>
-        <a
-          href={`/blog/${post.id}/`}
-          class="group border-line grid grid-cols-1 gap-x-6 gap-y-1 border-b py-4 sm:grid-cols-[7rem_1fr_auto]"
-        >
-          <time datetime={post.data.pubDate.toISOString()} class="text-muted text-xs tabular-nums sm:pt-0.5 sm:text-sm">
-            {formatDate(post.data.pubDate)}
-          </time>
-          <span class="min-w-0">
-            <span class="group-hover:text-accent transition-colors">{post.data.title}</span>
-            {descriptions && (
-              <span class="text-muted mt-2 block max-w-[62ch] font-sans text-[15px] leading-relaxed">
-                {post.data.description}
-              </span>
-            )}
-          </span>
-          <span class="text-muted hidden text-xs sm:block sm:pt-1">{post.data.tags.slice(0, 2).join(" · ")}</span>
-        </a>
-      </li>
-    ))
-  }
+  {posts.map((post) => (
+    <li>
+      <a
+        href={`/blog/${post.id}/`}
+        class="group border-line grid grid-cols-1 gap-x-6 gap-y-1 border-b py-4 sm:grid-cols-[7rem_1fr_auto]"
+      >
+        <time datetime={post.data.pubDate.toISOString()} class="text-muted text-xs tabular-nums sm:pt-0.5 sm:text-sm">
+          {formatDate(post.data.pubDate)}
+        </time>
+        <span class="min-w-0">
+          <span class="group-hover:text-accent transition-colors">{post.data.title}</span>
+          {descriptions && (
+            <span class="text-muted mt-2 block max-w-[62ch] font-sans text-[15px] leading-relaxed">
+              {post.data.description}
+            </span>
+          )}
+        </span>
+        <span class="text-muted hidden text-xs sm:block sm:pt-1">{post.data.tags.slice(0, 2).join(" · ")}</span>
+      </a>
+    </li>
+  ))}
 </ol>

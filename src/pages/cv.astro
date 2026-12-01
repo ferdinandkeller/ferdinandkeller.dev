@@ -23,14 +23,11 @@ const projects = await Promise.all(
     .map(async (p) => ({ ...p.data, statLabel: await fetchStat(p.data.stat) }))
 )
 
-const bare = (url: string) =>
-  url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")
+const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")
 const contact = [
   { label: site.email, href: `mailto:${site.email}` },
   { label: site.domain, href: `https://${site.domain}` },
-  ...site.links
-    .filter((l) => l.label !== "medium")
-    .map((l) => ({ label: bare(l.href), href: l.href }))
+  ...site.links.filter((l) => l.label !== "medium").map((l) => ({ label: bare(l.href), href: l.href }))
 ]
 
 const w = meta.window
@@ -43,10 +40,7 @@ const geometry = [
 ].join(";")
 ---
 
-<Base
-  title="cv"
-  description={`Curriculum vitae of ${site.name}, ${cv.headline}.`}
->
+<Base title="cv" description={`Curriculum vitae of ${site.name}, ${cv.headline}.`}>
   <!-- static font cuts, so the PDF embeds real fonts (see astro.config.mjs) -->
   <Fragment slot="head">
     <Font cssVariable="--font-geist-mono-static" preload />
@@ -58,18 +52,10 @@ const geometry = [
       curriculum vitae <span class="text-line">/</span> a4
     </span>
     <span class="flex gap-4">
-      <button
-        type="button"
-        id="print"
-        class="hover:text-accent transition-colors"
-      >
+      <button type="button" id="print" class="hover:text-accent transition-colors">
         print
       </button>
-      <a
-        href={site.cv}
-        download
-        class="text-accent hover:text-fg transition-colors"
-      >
+      <a href={site.cv} download class="text-accent hover:text-fg transition-colors">
         download pdf ↓
       </a>
     </span>
@@ -94,9 +80,7 @@ const geometry = [
             {cv.headline} <span class="text-muted">@</span>
             <a href={site.company.url}>{site.company.name}</a>
           </p>
-          <p class="label text-muted mt-[0.6mm] text-[8.5pt]">
-            {site.location}
-          </p>
+          <p class="label text-muted mt-[0.6mm] text-[8.5pt]">{site.location}</p>
         </div>
 
         <p class="caption fig1">fig. 1 — ordered dither, 8×8 bayer</p>
@@ -133,9 +117,7 @@ const geometry = [
                     {"url" in job ? <a href={job.url}>{job.org}</a> : job.org}
                   </p>
                   <p class="where">
-                    {["kind" in job && job.kind, "place" in job && job.place]
-                      .filter(Boolean)
-                      .join(" · ")}
+                    {["kind" in job && job.kind, "place" in job && job.place].filter(Boolean).join(" · ")}
                   </p>
                   <ul class="points">
                     {job.points.map((point) => (
@@ -177,17 +159,11 @@ const geometry = [
                   <a href={project.url}>
                     <span class="flex items-baseline justify-between gap-[2mm]">
                       <span class="font-semibold">{project.name}</span>
-                      <span class="text-muted text-[7pt]">
-                        {project.language}
-                      </span>
+                      <span class="text-muted text-[7pt]">{project.language}</span>
                     </span>
-                    <span class="desc text-muted font-sans text-[8pt] leading-[1.45]">
-                      {project.description}
-                    </span>
+                    <span class="desc text-muted font-sans text-[8pt] leading-[1.45]">{project.description}</span>
                     {project.statLabel && (
-                      <span class="text-accent mt-auto text-[7pt] tabular-nums">
-                        {project.statLabel}
-                      </span>
+                      <span class="text-accent mt-auto text-[7pt] tabular-nums">{project.statLabel}</span>
                     )}
                   </a>
                 </li>
@@ -234,12 +210,8 @@ const geometry = [
             <ol class="posts">
               {posts.map((post) => (
                 <li>
-                  <time datetime={post.data.pubDate.toISOString()}>
-                    {formatDate(post.data.pubDate).slice(0, 7)}
-                  </time>
-                  <a href={`https://${site.domain}/blog/${post.id}/`}>
-                    {post.data.title}
-                  </a>
+                  <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate).slice(0, 7)}</time>
+                  <a href={`https://${site.domain}/blog/${post.id}/`}>{post.data.title}</a>
                 </li>
               ))}
             </ol>
@@ -588,19 +560,14 @@ const geometry = [
 </style>
 
 <script>
-  document
-    .getElementById("print")
-    ?.addEventListener("click", () => window.print())
+  document.getElementById("print")?.addEventListener("click", () => window.print())
 
   // scale the sheet down on narrow screens (print resets it to 1:1)
   const sheet = document.querySelector<HTMLElement>(".sheet")
   const fit = () => {
     if (!sheet?.parentElement) return
     sheet.style.zoom = ""
-    const scale = Math.min(
-      1,
-      sheet.parentElement.clientWidth / sheet.offsetWidth
-    )
+    const scale = Math.min(1, sheet.parentElement.clientWidth / sheet.offsetWidth)
     sheet.style.zoom = scale < 1 ? String(scale) : ""
   }
   fit()

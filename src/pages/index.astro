@@ -26,11 +26,16 @@ const projects = await Promise.all(
         <div class="flex flex-col items-start gap-1">
           <p class="label text-base sm:text-lg">
             {site.role} <span class="text-muted">@</span>
-            <a class="link" href={site.company.url}>{site.company.name}</a>
+            <a class="link" href={site.company.url}>
+              {site.company.name}
+            </a>
           </p>
           <p class="label text-muted text-sm">{site.location}</p>
           <a class="cta mt-3 text-sm sm:text-base" href={site.cv} download aria-label="download my cv (pdf)">
-            cv.pdf <span class="arrow" aria-hidden="true">↓</span>
+            cv.pdf{" "}
+            <span class="arrow" aria-hidden="true">
+              ↓
+            </span>
           </a>
         </div>
         <p class="label text-muted hidden text-xs sm:block">fig. 1 — ordered dither, 8×8 bayer</p>
@@ -40,25 +45,29 @@ const projects = await Promise.all(
 
   <section class="about grid gap-10 pt-12 pb-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-20 lg:pt-16 lg:pb-28">
     <div class="max-w-[52ch] space-y-4 font-sans text-[17px] leading-relaxed">
-      {site.bio.map((paragraph) => <p>{paragraph}</p>)}
+      {site.bio.map((paragraph) => (
+        <p>{paragraph}</p>
+      ))}
     </div>
     <div class="flex flex-col gap-6 lg:pt-1">
       <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-        {
-          site.links.map((link) => (
-            <li>
-              <a href={link.href} class="group hover:text-accent inline-flex items-baseline gap-1.5 transition-colors">
-                <span class="text-muted group-hover:text-accent">›</span>
-                {link.label}
-                <span class="text-muted text-xs transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
-              </a>
-            </li>
-          ))
-        }
+        {site.links.map((link) => (
+          <li>
+            <a href={link.href} class="group hover:text-accent inline-flex items-baseline gap-1.5 transition-colors">
+              <span class="text-muted group-hover:text-accent">›</span>
+              {link.label}
+              <span class="text-muted text-xs transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                ↗
+              </span>
+            </a>
+          </li>
+        ))}
       </ul>
       <p class="text-sm">
         <span class="text-muted">say hi →</span>
-        <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
+        <a class="link" href={`mailto:${site.email}`}>
+          {site.email}
+        </a>
       </p>
     </div>
   </section>
@@ -76,22 +85,22 @@ const projects = await Promise.all(
       more={{ label: "more on github →", href: "https://github.com/ferdinandkeller?tab=repositories" }}
     />
     <ul class="border-line grid border-t sm:grid-cols-2">
-      {
-        projects.map((project) => (
-          <li class="border-line border-b sm:odd:border-r">
-            <a href={project.url} class="group flex h-full flex-col gap-2 py-5 sm:px-5 sm:group-odd:pl-0">
-              <span class="flex items-baseline justify-between gap-4">
-                <span class="group-hover:text-accent font-semibold transition-colors">
-                  {project.name} <span class="text-muted text-xs font-normal">↗</span>
-                </span>
-                <span class="text-muted text-xs">{project.language}</span>
+      {projects.map((project) => (
+        <li class="border-line border-b sm:odd:border-r">
+          <a href={project.url} class="group flex h-full flex-col gap-2 py-5 sm:px-5 sm:group-odd:pl-0">
+            <span class="flex items-baseline justify-between gap-4">
+              <span class="group-hover:text-accent font-semibold transition-colors">
+                {project.name} <span class="text-muted text-xs font-normal">↗</span>
               </span>
-              <span class="text-muted font-sans text-[15px] leading-relaxed">{project.description}</span>
-              {project.statLabel && <span class="text-accent mt-auto pt-1 text-xs tabular-nums">{project.statLabel}</span>}
-            </a>
-          </li>
-        ))
-      }
+              <span class="text-muted text-xs">{project.language}</span>
+            </span>
+            <span class="text-muted font-sans text-[15px] leading-relaxed">{project.description}</span>
+            {project.statLabel && (
+              <span class="text-accent mt-auto pt-1 text-xs tabular-nums">{project.statLabel}</span>
+            )}
+          </a>
+        </li>
+      ))}
     </ul>
   </section>
 </Base>

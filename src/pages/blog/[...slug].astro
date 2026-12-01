@@ -31,7 +31,9 @@ const captionHtml = coverCaption
 
 <Base title={title} description={description} image={cover} imageAlt={coverAlt} type="article" publishedTime={pubDate}>
   <article class="mx-auto max-w-3xl pt-8 lg:pt-14">
-    <a href="/blog" class="text-muted hover:text-accent text-sm transition-colors">← writing</a>
+    <a href="/blog" class="text-muted hover:text-accent text-sm transition-colors">
+      ← writing
+    </a>
 
     <header class="mt-10">
       <h1 class="text-[clamp(1.9rem,5vw,3rem)] leading-[1.05] font-semibold tracking-[-0.045em] text-balance">
@@ -41,67 +43,60 @@ const captionHtml = coverCaption
         <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
         <span aria-hidden="true">·</span>
         <span>{readingTime(post.body)}</span>
-        {
-          updatedDate && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>updated {formatDate(updatedDate)}</span>
-            </>
-          )
-        }
+        {updatedDate && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>updated {formatDate(updatedDate)}</span>
+          </>
+        )}
         {tags.length > 0 && <span aria-hidden="true">·</span>}
         {tags.length > 0 && <span>{tags.map((t) => `#${t}`).join(" ")}</span>}
       </p>
     </header>
 
-    {
-      cover && (
-        <figure class="mt-10">
-          <Image
-            src={cover}
-            alt={coverAlt ?? ""}
-            widths={[640, 960, 1440]}
-            quality={70}
-            sizes="(min-width: 768px) 768px, 100vw"
-            loading="eager"
-            class="cover border-line aspect-[2/1] w-full border object-cover"
-          />
-          {captionHtml && <figcaption class="text-muted mt-2 text-xs" set:html={captionHtml} />}
-        </figure>
-      )
-    }
+    {cover && (
+      <figure class="mt-10">
+        <Image
+          src={cover}
+          alt={coverAlt ?? ""}
+          widths={[640, 960, 1440]}
+          quality={70}
+          sizes="(min-width: 768px) 768px, 100vw"
+          loading="eager"
+          class="cover border-line aspect-[2/1] w-full border object-cover"
+        />
+        {captionHtml && <figcaption class="text-muted mt-2 text-xs" set:html={captionHtml} />}
+      </figure>
+    )}
 
     <div class="article mt-12">
       <Content />
     </div>
 
     <footer class="border-line mt-20 border-t pt-8 text-sm">
-      {
-        mediumUrl && (
-          <p class="text-muted">
-            also published on <a class="link" href={mediumUrl}>medium</a>
-          </p>
-        )
-      }
+      {mediumUrl && (
+        <p class="text-muted">
+          also published on{" "}
+          <a class="link" href={mediumUrl}>
+            medium
+          </a>
+        </p>
+      )}
       <nav class="mt-8 grid gap-4 sm:grid-cols-2" aria-label="more posts">
-        {
-          older ? (
-            <a href={`/blog/${older.id}/`} class="group">
-              <span class="text-muted block text-xs">← older</span>
-              <span class="group-hover:text-accent transition-colors">{older.data.title}</span>
-            </a>
-          ) : (
-            <span />
-          )
-        }
-        {
-          newer && (
-            <a href={`/blog/${newer.id}/`} class="group sm:text-right">
-              <span class="text-muted block text-xs">newer →</span>
-              <span class="group-hover:text-accent transition-colors">{newer.data.title}</span>
-            </a>
-          )
-        }
+        {older ? (
+          <a href={`/blog/${older.id}/`} class="group">
+            <span class="text-muted block text-xs">← older</span>
+            <span class="group-hover:text-accent transition-colors">{older.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {newer && (
+          <a href={`/blog/${newer.id}/`} class="group sm:text-right">
+            <span class="text-muted block text-xs">newer →</span>
+            <span class="group-hover:text-accent transition-colors">{newer.data.title}</span>
+          </a>
+        )}
       </nav>
     </footer>
   </article>

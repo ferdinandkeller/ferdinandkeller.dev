@@ -14,11 +14,9 @@ const { index, title, id, more } = Astro.props
     <span>{title}</span>
   </h2>
   <span class="bg-line h-px flex-1" aria-hidden="true"></span>
-  {
-    more && (
-      <a href={more.href} class="text-muted hover:text-accent text-xs transition-colors">
-        {more.label}
-      </a>
-    )
-  }
+  {more && (
+    <a href={more.href} class="text-muted hover:text-accent text-xs transition-colors">
+      {more.label}
+    </a>
+  )}
 </div>
